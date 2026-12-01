@@ -343,10 +343,10 @@
         "static/_redirects",
         "netlify.toml"
       ],
-      "notes": null,
+      "notes": "Transitional cutover 2026-11-30: apex marcelioleal.com → Netlify/Hugo, WP preserved at old.marcelioleal.com. 121/122 URL classes pass; 2 known gaps (UTF-8 1º-de-maio, Netlify Query= on ?p=N) accepted.",
       "branch": null,
       "dir": "phase-3-seo-cutover",
-      "status": "pending",
+      "status": "completed",
       "claim": null
     },
     {
