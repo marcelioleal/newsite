@@ -1,9 +1,29 @@
 # Phase 3 — WordPress → Hugo Cutover Runbook
 
-**Goal:** `marcelioleal.com` serves the Hugo site from Netlify, inbound WP URLs 301 to their Hugo equivalents, WordPress is decommissioned, Search Console reports no new 404s after the cutover window.
+**Goal (transitional variant):** `marcelioleal.com` serves the Hugo site from Netlify, WordPress stays alive at `old.marcelioleal.com` as a safety net, inbound WP URLs 301 to Hugo equivalents, Search Console reports no new 404s after the cutover window. Decommission WP whenever ready — no hard deadline.
 
-**Window:** ~21 days end-to-end (D-7 preflight → D cut → D+14 decommission).
+**Window:** ~7 days end-to-end (D-3 preflight → D cut → D+7 monitor).
 Cut itself is a ~30-min window on a weeknight (never Friday evening).
+
+## Infrastructure snapshot (verified 2026-11-30)
+
+| Thing | State |
+|---|---|
+| WordPress host | WordPress.com (confirmed via `host-header: WordPress.com`) |
+| Apex A records | `192.0.78.225`, `192.0.78.176` (WP.com's edge IPs) |
+| Authoritative DNS | `ns1.wordpress.com`, `ns2.wordpress.com`, `ns3.wordpress.com` → **edit records via WP.com's DNS Zone Editor**, no registrar to log into |
+| Email | Google Workspace MX records (stay untouched during the cut) |
+| Hugo staging | `https://new.marcelioleal.com/` on Netlify, builds from `main` |
+| `old.marcelioleal.com` | does not exist yet — created on D-day |
+
+**What's NOT needed in this variant:**
+- No domain transfer to Cloudflare / Registro.br / anywhere else.
+- No nameserver change.
+- No WordPress backup/export (WP keeps serving at `old.marcelioleal.com`).
+- No immediate decommission deadline.
+
+**What DOES need confirmation before D-day:**
+- Your WordPress.com **plan level** (determines whether you can add `old.marcelioleal.com` as a connected domain to the WP site). Personal/Premium/Business all support connecting a subdomain; Free plan doesn't. See step D.3 below.
 
 **Prerequisites verified in the pre-flight audit session:**
 - `static/_redirects` covers 107/107 migrated posts on the WP-dated `/YYYY/MM/DD/slug/` path (99.1% live-tested against staging).
@@ -24,87 +44,78 @@ None of these block the cut. (1) and (2) are fixable in-flight if Search Console
 
 ## Variables to fill in before you start
 
-| Placeholder | Where to find |
+| Placeholder | Value |
 |---|---|
-| `<REGISTRAR>` | Where you bought the domain (Registro.br, GoDaddy, Namecheap, Cloudflare, Google Domains, etc.) |
-| `<NETLIFY_SITE_NAME>` | Netlify dashboard → your site → Site name (today's staging `newsite-marcelioleal`) |
-| `<NETLIFY_APEX_IPS>` | Netlify dashboard → Domain settings → DNS → reveals IPs when apex is added (usually `75.2.60.5`) |
-| `<WP_HOSTING>` | Where WP lives (WordPress.com, Bluehost, hosting with own panel, etc.) |
-| `<WP_ADMIN_URL>` | e.g. `https://marcelioleal.com/wp-admin/` |
+| `<NETLIFY_SITE_NAME>` | `newsite-marcelioleal` (staging site on Netlify) — confirm in Netlify dashboard → Site settings → Site details |
+| `<NETLIFY_APEX_IP>` | Netlify's load-balanced apex IP, currently `75.2.60.5` (confirm in Netlify dashboard → Domain settings → DNS when you add the apex) |
+| `<WP_ADMIN_URL>` | `https://marcelioleal.com/wp-admin/` (today) → will become `https://old.marcelioleal.com/wp-admin/` after the cut |
+| `<WP_COM_DNS_EDITOR>` | `https://wordpress.com/domains/manage/marcelioleal.com/dns/marcelioleal.com` (direct deeplink to WP.com's DNS Zone Editor) |
 
 ---
 
-## D-7 — Pre-flight (one week before)
+## D-3 — Pre-flight (three days before)
 
-Goal: everything ready so D-day is purely a DNS switch.
+Goal: everything is ready so D-day is purely a DNS edit + two toml commits.
 
-### D-7.1 Freshen the redirects audit
+### D-3.1 Freshen the redirects audit
 ```bash
 cd ~/workspace/newsite
 /opt/homebrew/bin/python3 scripts/generate_redirects.py
 git diff static/_redirects
-# If any diff, commit it. The pre-flight should produce zero diff.
+# Expect: zero diff. If there's a diff, commit it.
 ```
 
-### D-7.2 Full WordPress backup
-- [ ] Export every post, page, media via WP Admin → Tools → Export → **All content** (`.xml` file). Save locally as `backups/wp-export-YYYY-MM-DD.xml`.
-- [ ] If on self-hosted WP: dump the database (`wp db export`) and zip `wp-content/` (full plugin + themes + uploads).
-- [ ] If on WordPress.com: the export is the only extraction option — note that you cannot re-import to a different host without a paid plan.
-- [ ] Store the backup **outside** the WP server (local disk + a cloud copy).
+### D-3.2 Lower DNS TTL on the apex
+In WordPress.com's DNS Zone Editor (`<WP_COM_DNS_EDITOR>`):
+- [ ] For the `A` records on `marcelioleal.com`: change `TTL` to `300` (5 min). WP.com's panel may default to `3600` or hide the TTL field — if hidden, it's already at WP.com's default (usually 300). Note the current values.
 
-### D-7.3 Lower DNS TTL
-- [ ] Log into `<REGISTRAR>` DNS panel.
-- [ ] For each of `marcelioleal.com` (apex) and `www.marcelioleal.com`:
-  - Note down current `TTL` (likely `3600` or `86400`).
-  - Change to `300` (5 min).
-- [ ] This takes `OLD_TTL` seconds to propagate. Done 7 days before D gives plenty of buffer.
+Why this matters: TTL = how long resolvers cache the current record. Lowering 3 days before means when you flip the record on D-day, the whole internet converges in ~5 min instead of hours.
 
-### D-7.4 Note down current DNS for rollback
-Create `backups/dns-pre-cutover.txt` with the full current state. Every DNS panel lets you export; otherwise screenshot:
-
+### D-3.3 Note down the current DNS state (for rollback)
+Create `backups/dns-pre-cutover.txt`:
 ```
 marcelioleal.com (apex)
-  A    xxx.xxx.xxx.xxx    TTL=300
-  A    (other if present)
+  A    192.0.78.225   TTL=300
+  A    192.0.78.176   TTL=300
 
-www.marcelioleal.com
-  CNAME marcelioleal.com   TTL=300
+MX (Google Workspace — DO NOT TOUCH)
+  10  aspmx.l.google.com
+  10  aspmx3.googlemail.com
+  10  aspmx2.googlemail.com
+  10  alt1.aspmx.l.google.com
+  10  alt2.aspmx.l.google.com
 
-MX records (if you have email)
-  MX    10  mx1.<email-provider>.com
-  MX    20  mx2.<email-provider>.com
+TXT (any SPF / DKIM / verification records — DO NOT TOUCH)
 
-TXT (SPF, DKIM, verification)
-  TXT  "v=spf1 include:..."
-  TXT  "google-site-verification=..."
-
-Nameservers
-  ns1.<registrar>.com
-  ns2.<registrar>.com
+Nameservers (DO NOT TOUCH)
+  ns1.wordpress.com
+  ns2.wordpress.com
+  ns3.wordpress.com
 ```
+Screenshot the WP.com DNS Zone Editor as a visual backup.
 
-### D-7.5 Add the domain to Netlify (no DNS swap yet)
-- [ ] Netlify dashboard → `<NETLIFY_SITE_NAME>` → Domain settings → **Add custom domain** → `marcelioleal.com` (and separately `www.marcelioleal.com`).
-- [ ] Netlify will say "awaiting DNS pointing here" — that's expected, don't flip DNS yet.
-- [ ] Netlify auto-provisions a Let's Encrypt cert as soon as DNS points in. Wait for that on D-day (usually <5 min).
+### D-3.4 Add both domains to Netlify
+- [ ] Netlify dashboard → `<NETLIFY_SITE_NAME>` → Domain settings → **Add custom domain** → `marcelioleal.com`.
+- [ ] Same screen → Add `www.marcelioleal.com`.
+- [ ] Netlify will say "Awaiting external DNS" for both — expected. It auto-provisions a Let's Encrypt cert once DNS points in on D-day.
 
-### D-7.6 Confirm MX / email records (if you use email at the domain)
-- [ ] List MX / TXT / SPF / DKIM records. These stay untouched during DNS swap — only A/AAAA/CNAME for apex and www change.
-- [ ] Double-check in `backups/dns-pre-cutover.txt` that every email-related record is noted.
+### D-3.5 Confirm `old.marcelioleal.com` can be added to the WordPress site
+This is the one WP.com-plan-dependent step:
+- [ ] WP.com admin → **Upgrades** → **Domains** → look for "Add a domain" or "Connect a subdomain".
+- [ ] Try adding `old.marcelioleal.com` as a **connected subdomain**. WP.com may:
+  - **(Business/Commerce plan)**: accept and prompt you to add a DNS record → noted, done on D-day.
+  - **(Personal/Premium plan)**: may still accept it — subdomains are generally allowed with any paid plan; worst case it asks for a $5-10/yr fee.
+  - **(Free plan)**: refuse. Fallback: use `marcelioleal.wordpress.com` as the "old" URL — bookmark it, no DNS needed. Skip D.3 below.
+- [ ] Don't click "Finish" yet — you're just verifying the plan supports it.
 
-### D-7.7 Audit crawl re-run
+### D-3.6 Pre-flight crawl
 ```bash
 cd ~/workspace/newsite
 ./scripts/preflight_crawl.sh
 ```
-Expect: **121 pass, 1 fail** — the fail should be exactly the known `1º-de-maio` UTF-8 gap. Any other failure → investigate before D-day. The script also flags the `?p=N` as a known gap (does not count toward pass/fail).
+Expect: **121 pass, 1 fail** (known `1º-de-maio` UTF-8 gap). Any other failure → debug before D-day.
 
-After the cut, re-run against the apex to confirm production parity:
-```bash
-BASE_URL=https://marcelioleal.com ./scripts/preflight_crawl.sh
-```
-
-### D-7.8 Smoke-test the site end to end
+### D-3.7 Smoke-test the Hugo site end to end
 Open `https://new.marcelioleal.com/` and manually hit:
 - [ ] Home loads, newsletter CTA works
 - [ ] Any 5 posts from the home feed load
@@ -136,16 +147,15 @@ Expect: zero build errors, warnings OK.
 cd ~/workspace/newsite
 ./scripts/preflight_crawl.sh
 ```
-Expect: 121 pass, 1 fail (`1º-de-maio` known gap). If any OTHER failure appears, debug before D-day — do not cut with a regression.
+Expect: 121 pass, 1 fail (`1º-de-maio` known gap). Any new failure → debug before D-day.
 
-### D-1.4 Verify TTL dropped to 300
+### D-1.4 Verify TTL at 300
 ```bash
-dig +short marcelioleal.com @8.8.8.8 | /usr/bin/head -3
 dig marcelioleal.com @8.8.8.8 | /usr/bin/grep -A1 "ANSWER SECTION"
 ```
-Expect: current A records with TTL `300` (or less by now).
+Expect: current A records (192.0.78.x) with TTL ≤ 300.
 
-### D-1.5 Prep a terminal with the DNS and Netlify tabs open
+### D-1.5 Prep a terminal with WP.com DNS + Netlify tabs open
 D-day is faster if you're not clicking around.
 
 ---
@@ -154,56 +164,80 @@ D-day is faster if you're not clicking around.
 
 **Pick a low-traffic weeknight (e.g. Tuesday 21h-22h BRT).** Never Friday.
 
+The sequence matters: **(1) prep Hugo to accept apex → (2) connect `old.marcelioleal.com` to WP → (3) flip apex A records → (4) verify.** Doing (3) before (2) leaves WP temporarily unreachable; doing (2) before (1) is harmless but wastes a few minutes.
+
 ### D.1 Sanity re-check (T-5 min)
 ```bash
 PATH=/usr/bin:/bin
 /usr/bin/curl -sI https://new.marcelioleal.com/ | /usr/bin/head -1
-# Expect: HTTP/2 200
+# Expect: HTTP/2 200 (Hugo staging healthy)
+/usr/bin/curl -sI https://marcelioleal.com/ | /usr/bin/head -3
+# Expect: HTTP/2 200 + host-header: WordPress.com (WP apex healthy)
 ```
 
-### D.2 Flip `hugo.toml` baseURL
+### D.2 Flip `hugo.toml` baseURL + `HUGO_ENV`
 ```bash
 cd ~/workspace/newsite
-# Edit hugo.toml:
-#   baseURL = "https://marcelioleal.com/"   (was: new.marcelioleal.com)
-# Also check netlify.toml for any new.marcelioleal.com reference.
 ```
-
-In `netlify.toml`, update `HUGO_ENV` from `staging` to `production` under `[context.production.environment]`:
+Edit `hugo.toml`:
+```toml
+baseURL = "https://marcelioleal.com/"
+```
+Edit `netlify.toml` → bump `HUGO_ENV` under `[context.production.environment]`:
 ```toml
 [context.production.environment]
 HUGO_ENV = "production"
 ```
-The staging `HUGO_ENV` made PaperMod emit `<meta robots="noindex">` — flipping to `production` removes that so Google can index.
+The staging `HUGO_ENV = "staging"` made PaperMod emit `<meta robots="noindex,nofollow">`. Flipping to `production` removes that so Google can index.
 
-Commit and push:
+Commit + push:
 ```bash
 git add hugo.toml netlify.toml
 git commit -m "cutover: flip baseURL to apex marcelioleal.com + HUGO_ENV=production"
 git push origin main
 ```
-Netlify will start building. Keep the deploy tab open; wait for it to go green (~90s).
+Netlify starts building. Keep the deploy tab open; wait for it to go green (~90s).
 
-### D.3 Point DNS to Netlify (T-0)
-At `<REGISTRAR>` DNS panel:
+### D.3 Connect `old.marcelioleal.com` to WordPress
+This is the piece that keeps WP reachable after the apex flips to Netlify.
 
-**Apex (`marcelioleal.com`):**
-- Delete current `A` records.
-- Add new `A` record (one is enough; Netlify advertises `75.2.60.5` publicly, but check the exact values Netlify tells you after you added the domain in D-7.5):
+**Path A — WP.com plan supports subdomain connection (most paid plans):**
+- [ ] WP.com admin → **Upgrades → Domains → Add a domain → Use a domain I own** → type `old.marcelioleal.com`.
+- [ ] WP.com will auto-add the DNS records for you (since you're on WP's nameservers).
+- [ ] After it's attached, open the site's **Settings → General** → change *Site Address (URL)* to `https://old.marcelioleal.com` so WP generates canonical URLs with the new hostname.
+- [ ] Also under **Settings → Reading** → check **"Discourage search engines from indexing this site"** (prevents duplicate-content penalty between Hugo at apex and WP at old.).
+
+**Path B — WP.com plan does NOT support it (Free plan, or Personal without the subdomain feature):**
+- [ ] Skip this step.
+- [ ] Access WP from now on via `https://marcelioleal.wordpress.com` (WP's free subdomain, always available).
+- [ ] Still check **Settings → Reading → Discourage search engines** so Google doesn't index the `wordpress.com` URL.
+
+**Expected after this step:** WP is reachable at `https://old.marcelioleal.com/` (Path A) or `https://marcelioleal.wordpress.com/` (Path B). The apex `marcelioleal.com` still serves WP — DNS hasn't flipped yet.
+
+### D.4 Flip the apex DNS to Netlify
+Open `<WP_COM_DNS_EDITOR>`:
+
+**Apex `marcelioleal.com`:**
+- [ ] Delete both current `A` records (`192.0.78.225`, `192.0.78.176`).
+- [ ] Add one new `A` record:
   ```
-  A   75.2.60.5    TTL=300
+  Name: @    Type: A    Value: 75.2.60.5    TTL: 300
   ```
-- If your registrar supports `ALIAS` or `ANAME` for apex, prefer that pointing to `apex-loadbalancer.netlify.com` — it's more future-proof than hard-coding IPs.
+- [ ] (WP.com's DNS editor doesn't support ANAME/ALIAS for the apex; the single A record pointing to Netlify's load balancer is fine.)
 
-**WWW (`www.marcelioleal.com`):**
-- Change the CNAME to:
+**`www.marcelioleal.com`:**
+- [ ] If there's currently a CNAME → `marcelioleal.com`: change to:
   ```
-  CNAME   <NETLIFY_SITE_NAME>.netlify.app    TTL=300
+  Name: www    Type: CNAME    Value: <NETLIFY_SITE_NAME>.netlify.app    TTL: 300
   ```
+- [ ] If there's currently an A record: delete it, add the CNAME above.
 
-**Leave untouched:** MX, TXT (SPF/DKIM), any NS records.
+**Leave untouched:**
+- MX records (Google Workspace — email keeps working).
+- TXT records (SPF, DKIM, any domain verification).
+- The NS records (they stay on wordpress.com).
 
-### D.4 Wait for propagation (~5 min thanks to low TTL)
+### D.5 Wait for propagation (~5 min thanks to lowered TTL)
 ```bash
 PATH=/usr/bin:/bin
 for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -214,39 +248,36 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
 done
 ```
 
-### D.5 Confirm TLS cert on apex
+### D.6 Confirm TLS cert provisions on apex
 ```bash
 PATH=/usr/bin:/bin
-/usr/bin/curl -sI https://marcelioleal.com/ | /usr/bin/head -1
-# Expect: HTTP/2 200
-# Error? Netlify is auto-provisioning the Let's Encrypt cert.
-# Wait ~2 min and retry. If still broken, check Netlify Domain settings → TLS.
+/usr/bin/curl -sI https://marcelioleal.com/ | /usr/bin/head -3
+# Expect: HTTP/2 200 + server: Netlify
 ```
+If you see `SSL handshake failed`: Netlify is still provisioning the cert. Wait 2 min, retry. If still broken after 5 min, check Netlify dashboard → Domain settings → **Verify DNS configuration**.
 
-### D.6 Verify 3 critical URL patterns on apex
+### D.7 Verify the critical URL classes via the preflight script
 ```bash
-PATH=/usr/bin:/bin
-for u in \
-  "/" \
-  "/sobre/" \
-  "/recomendacoes/cafes/" \
-  "/2024/03/11/o-que-e-software-em-2024-com-a-inteligencia-articial-ainda-precisaremos-programar/" \
-  "/sobre-mim/"; do
-  out=$(/usr/bin/curl -sIL -w "%{http_code}|%{url_effective}" "https://marcelioleal.com$u" 2>/dev/null | /usr/bin/tail -1)
-  echo "$u → $out"
-done
+cd ~/workspace/newsite
+BASE_URL=https://marcelioleal.com ./scripts/preflight_crawl.sh
 ```
-All 5 should end with HTTP 200 on the correct Hugo URL.
+Expect: **121 pass, 1 fail** (same known `1º-de-maio` UTF-8 gap — the production parity check). Any new failure → investigate, rollback if needed.
 
-### D.7 Set apex as primary in Netlify
-Netlify dashboard → Domain settings → **Set `marcelioleal.com` as primary domain**. This makes `www` 301 to apex (or vice-versa — pick one canonical and stick with it).
+Also confirm WP is still reachable at the new URL:
+```bash
+/usr/bin/curl -sI https://old.marcelioleal.com/ | /usr/bin/head -3
+# Expect: HTTP/2 200 + host-header: WordPress.com
+```
 
-**Recommendation: apex as canonical.** Shorter, matches current branding.
+### D.8 Set apex as primary in Netlify + canonical redirect
+- [ ] Netlify dashboard → Domain settings → **Set `marcelioleal.com` as primary domain**.
+- [ ] This auto-creates the 301 redirect `www.marcelioleal.com` → `marcelioleal.com` (canonical).
 
-### D.8 Re-submit sitemap to Google Search Console
-- [ ] Add a new property `https://marcelioleal.com` (if not already there).
+### D.9 Re-submit sitemap to Google Search Console
+- [ ] Add a new property `https://marcelioleal.com` in Search Console (if not already).
 - [ ] Sitemaps → Submit `https://marcelioleal.com/sitemap.xml`.
-- [ ] Also submit `https://marcelioleal.com/en/sitemap.xml` if one exists.
+- [ ] Also submit `https://marcelioleal.com/en/sitemap.xml` if present.
+- [ ] (The old `marcelioleal.com` WP property keeps its historical data — no need to delete.)
 
 **CUT DONE. Start the watch.**
 
@@ -254,11 +285,13 @@ Netlify dashboard → Domain settings → **Set `marcelioleal.com` as primary do
 
 ## D+0 (same night) — smoke test
 
-- [ ] Open the site in an incognito window. Does it look right?
-- [ ] Test a shared link from social: paste `https://marcelioleal.com/` in a tweet (don't post).
-- [ ] Visit at least 3 posts from different years.
+- [ ] Open `https://marcelioleal.com/` in an incognito window. Does it look right?
+- [ ] Open `https://old.marcelioleal.com/wp-admin/` — WP admin logs in cleanly (Path A) or `https://marcelioleal.wordpress.com/wp-admin/` (Path B).
+- [ ] Test a shared link from social: paste `https://marcelioleal.com/` somewhere (don't post).
+- [ ] Visit at least 3 posts from different years on apex.
 - [ ] Test the newsletter signup form.
 - [ ] Check theme toggle works.
+- [ ] Open your Google Workspace mail — confirm email still sends/receives (if a message drops, MX got clobbered).
 
 If anything major broken: see [Rollback](#rollback-procedure-any-day) below.
 
@@ -268,14 +301,15 @@ If anything major broken: see [Rollback](#rollback-procedure-any-day) below.
 
 ### Daily checks (5 min)
 - [ ] Google Search Console → **Coverage** report → "Pages with errors" count. Should trend flat or down.
-- [ ] Google Search Console → **Performance** → compare daily impressions vs prior week. A 10-30% dip is normal during index swap; >50% is red flag.
+- [ ] Google Search Console → **Performance** → compare daily impressions vs prior week. A 10-30% dip is normal during index swap; >50% is a red flag.
 - [ ] Netlify → **Analytics** (or Umami/Plausible if set up) → compare daily unique visitors vs prior 7-day avg. Same tolerance.
 - [ ] Netlify → **Functions/Logs** → scan for spike in 4xx/5xx.
-- [ ] `curl https://marcelioleal.com/ | head` → confirm still serving Hugo.
+- [ ] `curl -sI https://marcelioleal.com/ | head -3` → confirm still serving Hugo (`server: Netlify`).
+- [ ] `curl -sI https://old.marcelioleal.com/ | head -3` → confirm WP still reachable (sanity).
 
 ### When Search Console flags 404s
 1. Note the exact URL pattern.
-2. If it's one of the [known gaps](#known-gaps-accepted-pre-cut), check in. If a real surge, address:
+2. If it's one of the [known gaps](#known-gaps-accepted-pre-cut), ignore it. If a new pattern, address:
    - Add manual entry to `static/_redirects` (above the generated section) matching the pattern.
    - Commit, push. Netlify auto-deploys in ~1 min.
 
@@ -284,64 +318,71 @@ Immediate rollback consideration — see [Rollback](#rollback-procedure-any-day)
 
 ---
 
-## D+14 — Decommission WordPress
+## Decommission WordPress — whenever ready
 
-Only proceed if the first week was calm. Any unresolved incident → extend the monitoring window.
+Because WP survives at `old.marcelioleal.com` indefinitely, there's no hard deadline. Common triggers to finally shut it down:
+- The WP.com subscription renewal is 30 days away and you'd rather not pay another year.
+- Search Console has been clean for 30+ days.
+- You've gotten tired of seeing `old.marcelioleal.com` in your bookmarks.
 
-### D+14.1 Final WordPress backup
-- [ ] Re-export (D-7 backup is 3 weeks old by now).
-- [ ] Verify the backup opens / unzips correctly.
+### Decommission.1 Final WordPress backup
+- [ ] WP admin → Tools → Export → **All content** → download the `.xml`.
+- [ ] Verify the backup opens (unzip, inspect head of the XML).
 - [ ] Store in 2 places (local + cloud).
 
-### D+14.2 Downgrade / cancel hosting
-- [ ] If on WordPress.com: downgrade to free plan (keeps account open but stops billing), or delete site entirely after exporting.
-- [ ] If on self-hosted: stop the WP service, keep the hosting server for 30 more days as rollback cushion.
+### Decommission.2 Downgrade / cancel the WP.com subscription
+- [ ] WP.com admin → **Upgrades → Manage purchases** → either downgrade the site to Free (keeps the account) or delete the site (frees the account).
+- [ ] If you delete, `old.marcelioleal.com` stops resolving — remove its record from the DNS Zone Editor too (cleanliness).
 
-### D+14.3 Cancel domain-attached subscriptions
-- [ ] Jetpack, Yoast, any premium plugin subscriptions.
-- [ ] Email forwarding (if moved to a different provider).
-- [ ] Any analytics (GA/Clicky/etc. account can stay — property still relevant).
+### Decommission.3 Cancel domain-attached subscriptions
+- [ ] Jetpack premium, Yoast, any premium plugin subscriptions.
+- [ ] Any email forwarding on WP (if any — Google Workspace is independent of WP).
+- [ ] Analytics accounts (GA/Clicky/etc. stay — property still relevant).
 
-### D+14.4 Update tooling that referenced the old WP
-- [ ] Remove WP from any CI secrets.
-- [ ] Update `.env` files, API keys, cron jobs.
+### Decommission.4 Clean up DNS
+- [ ] Remove the `old.marcelioleal.com` A records from the WP.com DNS Zone Editor.
+- [ ] Keep the apex `marcelioleal.com` A record pointing to Netlify.
+- [ ] MX / TXT records stay as-is.
 
-### D+14.5 Mark the roadmap complete
+### Decommission.5 Mark the roadmap complete
 Update `.aimi/tasks/wordpress-to-hugo-migration/roadmap.json`:
 ```json
 {"id": 3, "status": "completed"}
 ```
-Then move on to Phase 3.5 (custom images CDN).
+Then consider Phase 3.5 (custom images CDN at `images.marcelioleal.com`).
 
 ---
 
 ## Rollback procedure (any day)
 
-If the cut goes wrong (site serving wrong content, major 5xx, cert fails and won't provision):
+If the cut goes wrong (Hugo returns 500s, cert refuses to provision, DNS doesn't propagate correctly, major content missing):
 
-### Scenario A: pre-D+1 (within hours)
-1. At `<REGISTRAR>` DNS panel: restore the original A/CNAME records from `backups/dns-pre-cutover.txt`.
-2. DNS propagates in ~5 min thanks to lowered TTL.
-3. WordPress is back live — nothing on WP was touched.
-4. Netlify keeps serving `new.marcelioleal.com` as always (staging subdomain unaffected).
-5. Investigate the failure, fix, retry.
+### Scenario A: same night (within a few hours)
+1. Open `<WP_COM_DNS_EDITOR>`.
+2. Restore the apex `A` records from `backups/dns-pre-cutover.txt`:
+   ```
+   marcelioleal.com   A   192.0.78.225   TTL=300
+   marcelioleal.com   A   192.0.78.176   TTL=300
+   ```
+3. If you changed the `www` CNAME back to `marcelioleal.com`, revert that too.
+4. DNS propagates in ~5 min (thanks to lowered TTL).
+5. WordPress is back as the apex — nothing on WP was touched during the cut.
+6. Netlify keeps serving `new.marcelioleal.com` as always (staging subdomain unaffected).
+7. Investigate the failure, fix, retry on another night.
 
-### Scenario B: D+2 to D+7
-Same as A, but Google may have already started indexing the new URLs. After restoring:
-- Submit a "URL removal request" in Search Console for any already-indexed /new/ URLs that shouldn't be there.
+### Scenario B: D+1 to D+7
+Same as A, but Google may have started indexing the new URLs. After restoring:
+- Submit a "URL removal request" in Search Console for any inappropriately-indexed URLs.
 - Expect 2-3 days for Google to re-crawl the restored WP state.
 
-### Scenario C: D+8+ (post-decommission window, before D+14)
-WP hosting is still paid. Follow A/B.
-
-### Scenario D: Post-D+14
-WP is gone. No rollback. Any residual issue has to be fixed forward on Hugo.
+### Scenario C: post-decommission
+WP has been deleted from WP.com. No rollback possible — fix forward on Hugo. (Your `.xml` backup is the only historical artifact.)
 
 ---
 
 ## Backup procedure (monthly, ongoing)
 
-Per the project memory: a monthly backup procedure ships WITH Phase 3, not before.
+Per the project memory: a monthly backup procedure ships WITH Phase 3.
 
 ### Hugo backup (automated)
 GitHub is the single source of truth — `git clone git@github.com:marcelioleal/newsite.git` gets you everything **except** media that lives in R2.
@@ -353,8 +394,8 @@ For the R2 media, add this cron entry (macOS LaunchAgent or crontab):
 ```
 (adjust `rclone` path per `which rclone`)
 
-### WordPress backup (one-shot, D-7)
-Already covered in D-7.2 above. After D+14 this no longer applies.
+### WordPress backup (one-shot before Decommission)
+Covered under *Decommission.1* above. Because WP survives at `old.marcelioleal.com` indefinitely in this transitional variant, no WP backup is strictly required at D-3 or D-day — only when you actually decide to turn WP off.
 
 ---
 
