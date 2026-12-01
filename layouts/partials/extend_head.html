@@ -101,6 +101,16 @@
 <link rel="icon" type="image/svg+xml" href="/brand/ml-logo.svg">
 <link rel="apple-touch-icon" href="/brand/icon-512.png">
 
+{{- /* GoatCounter analytics — privacy-friendly, GDPR-safe, no cookies.
+     Loads only in the production context (HUGO_ENV=production) AND when the
+     site code is configured in hugo.toml params.goatcounterCode. The staging
+     subdomain (new.marcelioleal.com), deploy previews, and local hugo server
+     all skip the script so they don't pollute the dashboard. */ -}}
+{{- if and hugo.IsProduction .Site.Params.goatcounterCode }}
+<script data-goatcounter="https://{{ .Site.Params.goatcounterCode }}.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+{{- end }}
+
 {{- /* Pagefind UI — static search built at `netlify.toml` build step.
      Loads only when /pagefind/pagefind-ui.js is reachable (production build).
      Local `hugo server` serves a missing index silently; the input stays

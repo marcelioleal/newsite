@@ -306,7 +306,7 @@
       "notes": "Many originals (notably post-migration WordPress uploads 2024-2026) are 2-22MB screenshots/photos. Compressing them in-place on R2 is lossy-on-disk but safe: user holds master copies locally on their Mac. R2 is the source of truth for images now.",
       "branch": null,
       "dir": "phase-2.5-image-optimization",
-      "status": "pending",
+      "status": "in_progress",
       "claim": null
     },
     {
@@ -391,6 +391,44 @@
       "branch": null,
       "dir": "phase-3.5-images-custom-domain",
       "status": "pending",
+      "claim": null
+    },
+    {
+      "id": 4,
+      "name": "Analytics (GoatCounter)",
+      "slug": "analytics-goatcounter",
+      "goal": "Privacy-friendly site analytics are live: visitors to marcelioleal.com are counted via GoatCounter free tier, the dashboard shows humans + bots, PT and EN pages both count, and no cookie banner is required (GDPR-safe).",
+      "successCriteria": [
+        "GoatCounter free account exists with 'marcelioleal' (or similar) site code configured.",
+        "A small inline tracking script is injected in layouts/partials/extend_head.html, gated by HUGO_ENV == 'production' so staging and deploy previews don't pollute the dashboard.",
+        "GoatCounter's script and counter endpoint are allowlisted in static/_headers (CSP script-src + connect-src) to survive the site's strict CSP.",
+        "Within 24h of deploy, the GoatCounter dashboard shows a visit count > 0 and distinguishes between human + bot traffic.",
+        "Tracking fires on both PT (/) and EN (/en/) routes.",
+        "hugo.toml exposes params.goatcounterCode so the site code lives in config, not inline in the template."
+      ],
+      "dependsOn": [
+        3
+      ],
+      "creates": [
+        {
+          "identity": "layouts/partials/extend_head.html",
+          "description": "Inline GoatCounter script tag, production-only"
+        },
+        {
+          "identity": "goatcounter_csp_entries",
+          "description": "script-src + connect-src allowlist for GoatCounter endpoints in static/_headers"
+        }
+      ],
+      "needs": [],
+      "areas": [
+        "layouts/partials/**",
+        "static/_headers",
+        "hugo.toml"
+      ],
+      "notes": null,
+      "branch": null,
+      "dir": "phase-4-analytics-goatcounter",
+      "status": "in_progress",
       "claim": null
     }
   ]
