@@ -3,6 +3,7 @@ title = "Marcelio Leal"
 theme = "PaperMod"
 defaultContentLanguage = "pt-br"
 defaultContentLanguageInSubdir = false
+enableRobotsTXT = true
 
 [permalinks]
 posts = "/:slug/"
