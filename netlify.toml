@@ -9,13 +9,12 @@ TZ = "America/Sao_Paulo"
 GIT_SUBMODULE_STRATEGY = "recursive"
 
 [context.production]
-# Phase 1-2: the "production" context here deploys to the STAGING subdomain
-# (new.marcelioleal.com). HUGO_ENV is "staging" so PaperMod's robots meta emits
-# noindex, nofollow. Phase 3 cutover flips this to "production" when the apex
-# marcelioleal.com becomes the real production domain.
+# Phase 3 cutover (2026-11-30): production context now serves the apex
+# marcelioleal.com. HUGO_ENV="production" removes PaperMod's noindex/nofollow
+# robots meta so Google can index the Hugo site.
 command = "hugo --gc --minify --baseURL ${URL} && npx pagefind --site public --output-subdir pagefind"
 [context.production.environment]
-HUGO_ENV = "staging"
+HUGO_ENV = "production"
 
 [context.deploy-preview]
 command = "hugo --gc --minify --baseURL ${DEPLOY_PRIME_URL} && npx pagefind --site public --output-subdir pagefind"
