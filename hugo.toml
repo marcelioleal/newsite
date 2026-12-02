@@ -55,7 +55,7 @@ ShowPostNavLinks = false
 # account (e.g. "marcelioleal" → tracking posts to marcelioleal.goatcounter.com).
 # Script is injected by layouts/partials/extend_head.html only when this is
 # set AND hugo.IsProduction is true. Leave empty to disable tracking entirely.
-goatcounterCode = ""
+goatcounterCode = "marcelioleal"
 
 [params.profileMode]
 enabled = false
