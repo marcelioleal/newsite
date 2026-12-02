@@ -303,10 +303,10 @@
         "scripts/**",
         "r2:marcelioleal-images/**"
       ],
-      "notes": "Many originals (notably post-migration WordPress uploads 2024-2026) are 2-22MB screenshots/photos. Compressing them in-place on R2 is lossy-on-disk but safe: user holds master copies locally on their Mac. R2 is the source of truth for images now.",
+      "notes": "Many originals (notably post-migration WordPress uploads 2024-2026) are 2-22MB screenshots/photos. Compressing them in-place on R2 is lossy-on-disk but safe: user holds master copies locally on their Mac. R2 is the source of truth for images now. | 2026-12-01: paused — script shipped (scripts/optimize_r2_images.sh), ready to run when R2 creds are at hand.",
       "branch": null,
       "dir": "phase-2.5-image-optimization",
-      "status": "in_progress",
+      "status": "pending",
       "claim": null
     },
     {
