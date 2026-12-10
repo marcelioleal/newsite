@@ -18,6 +18,10 @@ cafes:
   icon: coffee
   gradient: "linear-gradient(135deg, #a16207, #78350f)"
   image: ""
+cinema:
+  icon: film
+  gradient: "linear-gradient(135deg, #991b1b, #1f2937)"
+  image: ""
 kitesurf:
   icon: wind
   gradient: "linear-gradient(135deg, #0ea5e9, #0369a1)"
