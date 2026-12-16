@@ -57,6 +57,11 @@ ShowPostNavLinks = false
 # set AND hugo.IsProduction is true. Leave empty to disable tracking entirely.
 goatcounterCode = "marcelioleal"
 
+# Rampify tracker site id (public project identifier). Script is injected by
+# layouts/partials/extend_head.html only when this is set AND hugo.IsProduction
+# is true. Leave empty to disable the tracker entirely.
+rampifyProjectId = "b53d6d0c-b59a-4bfc-95f1-8cf57670d486"
+
 [params.profileMode]
 enabled = false
 

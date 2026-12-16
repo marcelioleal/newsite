@@ -111,6 +111,14 @@
         async src="//gc.zgo.at/count.js"></script>
 {{- end }}
 
+{{- /* Rampify tracker — SEO/analytics companion, runs alongside GoatCounter.
+     Production-only gate mirrors GoatCounter: skips staging, deploy previews,
+     and local hugo server. Site id lives in hugo.toml params.rampifyProjectId. */ -}}
+{{- if and hugo.IsProduction .Site.Params.rampifyProjectId }}
+<script defer src="https://www.rampify.dev/tracker.js"
+        data-site-id="{{ .Site.Params.rampifyProjectId }}"></script>
+{{- end }}
+
 {{- /* Pagefind UI — static search built at `netlify.toml` build step.
      Loads only when /pagefind/pagefind-ui.js is reachable (production build).
      Local `hugo server` serves a missing index silently; the input stays
