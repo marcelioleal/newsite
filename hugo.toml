@@ -26,6 +26,7 @@ weight = 20
 
 [[languages.pt-br.menu.main]]
 name = "Venda"
+identifier = "sale"
 pageRef = "/venda"
 weight = 30
 
@@ -47,6 +48,7 @@ weight = 20
 
 [[languages.en.menu.main]]
 name = "For sale"
+identifier = "sale"
 pageRef = "/for-sale"
 weight = 30
 

@@ -162,4 +162,5 @@ items:
     condition: like_new
     price: 2500
     status: available
-    photos: []
+    photos:
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-dice-7-2022-1.jpg

@@ -25,7 +25,11 @@
              pageRef resolves per-language slugs (e.g. /about → /sobre/ in PT, /en/about/ in EN). */ -}}
       {{- range site.Menus.main }}
       <li>
-        <a href="{{ .URL }}">{{ .Name }}</a>
+        {{- /* The sale entry (identifier "sale") carries a badge with the number of
+               available items in data/sale.yaml; hidden when nothing is available. */}}
+        {{- $saleCount := 0 }}
+        {{- if eq .Identifier "sale" }}{{ $saleCount = len (where (hugo.Data.sale.items | default slice) "status" "available") }}{{ end }}
+        <a href="{{ .URL }}">{{ .Name }}{{ if $saleCount }} <span class="menu-badge" aria-label="{{ printf (i18n "sale_menu_badge") $saleCount }}">🏷️ {{ $saleCount }}</span>{{ end }}</a>
       </li>
       {{- end }}
       {{- /* Language switcher: iterate every configured language. */ -}}
