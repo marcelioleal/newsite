@@ -9,6 +9,7 @@
 #   name_en  heading on the en page
 #   icon     name resolved by layouts/partials/rec-icon.html
 #   order    sort key for the index and the sections (ascending)
+#   videos   optional list of {src, poster} R2 URLs (MP4, metadata stripped) shown at the top of the section
 #
 # items: one entry per thing for sale.
 #   id         unique slug (e.g. kite-rebel-12m); duplicates are skipped with a build warning
@@ -45,6 +46,11 @@ categories:
     name_en: Kitesurf
     icon: wind
     order: 1
+    videos:
+      - src: https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kites-video-1.mp4
+        poster: https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kites-video-1-poster.jpg
+      - src: https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kites-video-2.mp4
+        poster: https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kites-video-2-poster.jpg
   - id: phones
     name_pt: Celulares
     name_en: Phones
@@ -79,7 +85,9 @@ items:
     condition: used
     price: 500
     status: available
-    photos: []
+    photos:
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-switchblade-12-2016-1.jpg
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-switchblade-12-2016-2.jpg
   - id: kite-switchblade-10-2017
     category: kitesurf
     title_pt: "Cabrinha Switchblade 10m 2017 (verde/amarelo)"

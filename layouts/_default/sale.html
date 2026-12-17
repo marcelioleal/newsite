@@ -10,7 +10,8 @@
      fall back to the pt text and warn.
   2. Render: intro (.Content), contact line, updated line, EN-only BRL note,
      category index, one section per category with valid items (sorted by
-     `order`), empty-state note when nothing is available.
+     `order`), empty-state note when nothing is available. A category may carry
+     `videos` ({src, poster}), rendered as native <video> players above its items.
   3. Photos: each card renders partials/sale-gallery.html; the lightbox
      (partials/sale-lightbox.html) is included once when any valid item has photos.
 */ -}}
@@ -109,6 +110,16 @@
       <span class="sale-category-icon">{{ partial "rec-icon.html" .icon }}</span>
       {{ cond $en .name_en .name_pt }}
     </h2>
+    {{- with .videos }}
+    <div class="sale-videos">
+      {{- range . }}
+      <video controls playsinline preload="none" width="720" height="1280"{{ with .poster }} poster="{{ . }}"{{ end }}>
+        <source src="{{ .src }}" type="video/mp4">
+        <a href="{{ .src }}">{{ i18n "sale_video_link" }}</a>
+      </video>
+      {{- end }}
+    </div>
+    {{- end }}
     {{- /* Available items first, then sold ones; `where` keeps data/sale.yaml order in each group. */}}
     {{- $items := $byCat.Get .id }}
     {{- $ordered := (where $items "status" "available") | append (where $items "status" "sold") }}

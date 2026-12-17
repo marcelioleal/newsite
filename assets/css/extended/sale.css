@@ -367,3 +367,20 @@
     transform: none;
   }
 }
+
+/* Category videos (portrait clips): side by side, capped height. */
+.sale-videos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+.sale-videos video {
+  width: auto;
+  height: auto;
+  max-height: 480px;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius);
+  background: var(--code-bg);
+}
