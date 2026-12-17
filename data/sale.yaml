@@ -61,4 +61,92 @@ categories:
     icon: tablet
     order: 4
 
-items: []
+items:
+  - id: kite-switchblade-12-2016
+    category: kitesurf
+    title_pt: "Cabrinha Switchblade 12m 2016 (verde)"
+    title_en: "Cabrinha Switchblade 12m 2016 (green)"
+    desc_pt: |
+      Comprado **novo em 2016**, único dono. Freeride / big air, 5 talas, ótimo em vento fraco (9–21 nós, 75 kg).
+      Tem 1 reparo profissional no tecido (10–20 cm), quase imperceptível. Guardado há mais de 4 anos: recomendo revisão antes de usar.
+      Só o kite, **sem barra**. Mochila opcional por +R$ 200 (não necessariamente a original).
+      Levando 2 ou mais kites: **20% de desconto** (sai por R$ 400).
+    desc_en: |
+      Bought **new in 2016**, single owner. Freeride / big air, 5 struts, great low end (9–21 knots, 75 kg).
+      One professional canopy repair (10–20 cm), barely visible. Stored for over 4 years: a check-up before use is recommended.
+      Kite only, **no bar**. Optional bag for +R$ 200 (not necessarily the original).
+      Buy 2 or more kites: **20% off** (R$ 400).
+    condition: used
+    price: 500
+    status: available
+    photos: []
+  - id: kite-switchblade-10-2017
+    category: kitesurf
+    title_pt: "Cabrinha Switchblade 10m 2017 (verde/amarelo)"
+    title_en: "Cabrinha Switchblade 10m 2017 (green/yellow)"
+    desc_pt: |
+      Comprado usado em 2019, usado só em viagens de férias. Tamanho mais versátil do quiver: 11–25 nós, 5 talas, ótimo hangtime.
+      Guardado há mais de 4 anos: recomendo revisão antes de usar.
+      Só o kite, **sem barra**. Mochila opcional por +R$ 200 (não necessariamente a original).
+      Levando 2 ou mais kites: **20% de desconto** (sai por R$ 640).
+    desc_en: |
+      Bought used in 2019, flown only on holiday trips. The most versatile size of the quiver: 11–25 knots, 5 struts, great hang time.
+      Stored for over 4 years: a check-up before use is recommended.
+      Kite only, **no bar**. Optional bag for +R$ 200 (not necessarily the original).
+      Buy 2 or more kites: **20% off** (R$ 640).
+    condition: used
+    price: 800
+    status: available
+    photos: []
+  - id: kite-switchblade-8-2017
+    category: kitesurf
+    title_pt: "Cabrinha Switchblade 8m 2017 (verde/amarelo)"
+    title_en: "Cabrinha Switchblade 8m 2017 (green/yellow)"
+    desc_pt: |
+      Comprado usado em 2019. Por ser tamanho pequeno, teve pouquíssimo uso: **tecido em ótima condição**. 5 talas, firme para vento forte (16–30 nós).
+      Guardado há mais de 4 anos: recomendo revisão antes de usar.
+      Só o kite, **sem barra**. Mochila opcional por +R$ 200 (não necessariamente a original).
+      Levando 2 ou mais kites: **20% de desconto** (sai por R$ 720).
+    desc_en: |
+      Bought used in 2019. Being a small size it saw very little use: **canopy in great shape**. 5 struts, stiff for strong wind (16–30 knots).
+      Stored for over 4 years: a check-up before use is recommended.
+      Kite only, **no bar**. Optional bag for +R$ 200 (not necessarily the original).
+      Buy 2 or more kites: **20% off** (R$ 720).
+    condition: like_new
+    price: 900
+    status: available
+    photos: []
+  - id: kite-neo-sls-9-2022
+    category: kitesurf
+    title_pt: "Duotone Neo SLS 9m 2022 (vermelho)"
+    title_en: "Duotone Neo SLS 9m 2022 (red)"
+    desc_pt: |
+      Comprado usado em 2022. Kite perfeito: não stola, voo muito suave e ajuste de potência realmente bom. Wave / strapless / foil, 14–30 nós, construção SLS (Penta TX + Trinity TX), 3 talas.
+      Tem 1 reparo profissional no tecido (10–20 cm), praticamente imperceptível e sem impacto no voo.
+      Só o kite, **sem barra**. Mochila opcional por +R$ 200 (não necessariamente a original).
+      Levando 2 ou mais kites: **20% de desconto** (sai por R$ 2.240).
+    desc_en: |
+      Bought used in 2022. A great kite: doesn't stall, very smooth flight and genuinely good depower. Wave / strapless / foil, 14–30 knots, SLS build (Penta TX + Trinity TX), 3 struts.
+      One professional canopy repair (10–20 cm), barely visible, no effect on flight.
+      Kite only, **no bar**. Optional bag for +R$ 200 (not necessarily the original).
+      Buy 2 or more kites: **20% off** (R$ 2.240).
+    condition: used
+    price: 2800
+    status: available
+    photos: []
+  - id: kite-dice-7-2022
+    category: kitesurf
+    title_pt: "Duotone Dice 7m 2022 (amarelo)"
+    title_en: "Duotone Dice 7m 2022 (yellow)"
+    desc_pt: |
+      Comprado usado em 2023 e usado muito pouco: **tecido bem bom**. Super ágil e potente para vento forte (19–37 nós): big air, kiteloops e ondas. 3 talas.
+      Só o kite, **sem barra**. Mochila opcional por +R$ 200 (não necessariamente a original).
+      Levando 2 ou mais kites: **20% de desconto** (sai por R$ 2.000).
+    desc_en: |
+      Bought used in 2023 and barely flown: **canopy in very good shape**. Very agile and punchy in strong wind (19–37 knots): big air, kiteloops and waves. 3 struts.
+      Kite only, **no bar**. Optional bag for +R$ 200 (not necessarily the original).
+      Buy 2 or more kites: **20% off** (R$ 2.000).
+    condition: like_new
+    price: 2500
+    status: available
+    photos: []
