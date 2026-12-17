@@ -125,4 +125,4 @@ Não deixem esses momentos acabarem, eu fortemente recomendo que o fim de cada t
 
 O processo de aprendizado é central nas organizações modernas e os feedbacks são essenciais nesse contexto. Espero que alguns dos pontos que compartilhei aqui possam gerar um processo mais diligente e consciente na sua organização.
 
-Esse é tema que eu particularmente me interesso muito, se quiser conversar, só enviar um e-mail para me@marcelioleal.com ou falar no twitter (@marcelioleal) comigo.
+Esse é tema que eu particularmente me interesso muito, se quiser conversar, só enviar um e-mail para marcelioleal@gmail.com ou falar no twitter (@marcelioleal) comigo.

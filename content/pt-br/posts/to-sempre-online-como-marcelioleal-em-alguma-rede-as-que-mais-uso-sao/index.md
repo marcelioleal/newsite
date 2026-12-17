@@ -16,4 +16,4 @@ Tô sempre online como marcelioleal em alguma rede. As que mais uso são:
 
 Mas, tem algumas outras <a href="https://about.me/marcelioleal" target="_blank" rel="noopener noreferrer">ver em about.me</a>.
 
-Ou se preferir, entre em contato via e-mail: ***contato@marcelioleal.com***
+Ou se preferir, entre em contato via e-mail: ***marcelioleal@gmail.com***

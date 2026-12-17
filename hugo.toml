@@ -75,9 +75,8 @@ goatcounterCode = "marcelioleal"
 rampifyProjectId = "b53d6d0c-b59a-4bfc-95f1-8cf57670d486"
 
 # Contact address shown on /venda/ and /en/for-sale/ (layouts/_default/sale.html
-# reads it via Params.saleEmail; keep the address out of layouts). Gmail ignores
-# dots, so this lands in the personal inbox while staying filterable by address.
-saleEmail = "marcelio.leal@gmail.com"
+# reads it via Params.saleEmail; keep the address out of layouts).
+saleEmail = "marcelioleal@gmail.com"
 
 [params.profileMode]
 enabled = false
