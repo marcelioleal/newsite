@@ -97,7 +97,10 @@ items:
     condition: used
     price: 800
     status: available
-    photos: []
+    photos:
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-switchblade-10-2017-1.jpg
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-switchblade-10-2017-2.jpg
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-switchblade-10-2017-3.jpg
   - id: kite-switchblade-8-2017
     category: kitesurf
     title_pt: "Cabrinha Switchblade 8m 2017 (verde/amarelo)"
@@ -115,7 +118,8 @@ items:
     condition: like_new
     price: 900
     status: available
-    photos: []
+    photos:
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-switchblade-8-2017-1.jpg
   - id: kite-neo-sls-9-2022
     category: kitesurf
     title_pt: "Duotone Neo SLS 9m 2022 (vermelho)"
@@ -133,7 +137,8 @@ items:
     condition: used
     price: 2800
     status: available
-    photos: []
+    photos:
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/2026/12/kite-neo-sls-9-2022-1.jpg
   - id: kite-dice-7-2022
     category: kitesurf
     title_pt: "Duotone Dice 7m 2022 (amarelo)"
