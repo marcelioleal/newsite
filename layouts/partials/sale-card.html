@@ -1,0 +1,43 @@
+{{- /*
+  layouts/partials/sale-card.html — one item card on /venda/ and /en/for-sale/.
+  Called from layouts/_default/sale.html with (dict "item" <item> "en" <bool>);
+  .item.title / .item.desc are already resolved to the page language (pt fallback).
+
+  - Price: whole reais in Brazilian format on both languages ("R$ 1.200").
+  - Condition: i18n sale_condition_<new|like_new|used|for_parts>; any other value
+    is shown as written.
+  - Contact: mailto to site.Params.saleEmail (never hard-code the address here)
+    with a pre-filled subject. urlquery encodes spaces as "+", which mail clients
+    show literally, so "+" is swapped for "%20" (a literal "+" in a title is
+    already "%2B" and stays intact).
+  - Sold items: sale-card--sold, "Vendido" / "Sold" badge, no contact button.
+*/ -}}
+{{- $item := .item -}}
+{{- $sold := eq $item.status "sold" -}}
+{{- $email := site.Params.saleEmail -}}
+{{- $cond := printf "%v" ($item.condition | default "") -}}
+{{- $condLabel := "" -}}
+{{- with $cond }}{{ $condLabel = i18n (printf "sale_condition_%s" .) | default . }}{{ end -}}
+<article id="item-{{ $item.id }}" class="sale-card{{ if $sold }} sale-card--sold{{ end }}">
+  {{- /* photo-slot: US-003 inserts the item gallery here. */}}
+  <div class="sale-card-body">
+    <header class="sale-card-head">
+      <h3 class="sale-card-title">{{ $item.title }}</h3>
+      {{- if $sold }}
+      <span class="sale-badge">{{ i18n "sale_sold" }}</span>
+      {{- end }}
+    </header>
+    <p class="sale-card-meta">
+      {{- with $condLabel }}<span class="sale-condition">{{ . }}</span>{{ end -}}
+      <span class="sale-price">R$ {{ lang.FormatNumberCustom 0 (float $item.price) "- , ." }}</span>
+    </p>
+    {{- with $item.desc }}
+    <div class="sale-card-desc">{{ . | markdownify }}</div>
+    {{- end }}
+    {{- if and (not $sold) $email }}
+    {{- $subj := printf (i18n "sale_mail_subject") $item.title $item.id -}}
+    {{- $href := printf "mailto:%s?subject=%s" $email (replace (urlquery $subj) "+" "%20") }}
+    <a class="sale-contact-button" href="{{ $href | safeURL }}" aria-label="{{ printf (i18n "sale_contact_aria") $item.title }}">{{ i18n "sale_contact_button" }}</a>
+    {{- end }}
+  </div>
+</article>

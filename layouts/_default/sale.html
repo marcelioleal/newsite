@@ -105,10 +105,12 @@
       <span class="sale-category-icon">{{ partial "rec-icon.html" .icon }}</span>
       {{ cond $en .name_en .name_pt }}
     </h2>
-    {{- /* Placeholder list; US-002 replaces each <li> with partials/sale-card.html. */}}
+    {{- /* Available items first, then sold ones; `where` keeps data/sale.yaml order in each group. */}}
+    {{- $items := $byCat.Get .id }}
+    {{- $ordered := (where $items "status" "available") | append (where $items "status" "sold") }}
     <ul class="sale-items">
-      {{- range $byCat.Get .id }}
-      <li class="sale-item" data-status="{{ .status }}">{{ .title }}</li>
+      {{- range $ordered }}
+      <li class="sale-item" data-status="{{ .status }}">{{ partial "sale-card.html" (dict "item" . "en" $en) }}</li>
       {{- end }}
     </ul>
   </section>

@@ -1,5 +1,5 @@
 /* -- Sale page (/venda/, /en/for-sale/) — layouts/_default/sale.html -------
-   Base styles only; item cards (partials/sale-card.html) come in US-002.
+   Item cards are rendered by partials/sale-card.html.
    Colours come from the theme tokens in custom.css, so dark and light both work. */
 
 .sale-intro {
@@ -99,13 +99,101 @@
   padding: 0;
   list-style: none;
 }
-.sale-item {
-  padding: 10px 0;
-  color: var(--content);
-}
 .sale-item + .sale-item {
-  border-top: 1px solid var(--tertiary);
+  margin-top: 14px;
 }
-.sale-item[data-status="sold"] {
-  color: var(--secondary);
+
+/* Item card (partials/sale-card.html). */
+.sale-card {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--entry);
+  scroll-margin-top: 24px;
+}
+.sale-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+.sale-card-title {
+  margin: 0;
+  font-size: 1.12rem;
+  line-height: 1.35;
+  color: var(--primary);
+}
+.sale-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+}
+.sale-condition {
+  padding: 2px 10px;
+  border: 1px solid var(--tag-border);
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: 0.82rem;
+}
+.sale-price {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.sale-card-desc {
+  color: var(--content);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.sale-card-desc p {
+  margin: 0 0 8px;
+}
+.sale-contact-button {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.sale-contact-button:hover,
+.sale-contact-button:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Sold: greyed and moved to the end of the section (ordering is in sale.html).
+   The fade sits on the content, not the card, so the badge keeps full contrast. */
+.sale-card--sold {
+  background: transparent;
+  border-style: dashed;
+}
+.sale-card--sold .sale-card-title,
+.sale-card--sold .sale-card-meta,
+.sale-card--sold .sale-card-desc {
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+.sale-card--sold .sale-price {
+  text-decoration: line-through;
+}
+.sale-badge {
+  padding: 2px 10px;
+  border: 1px solid var(--secondary);
+  border-radius: 999px;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }

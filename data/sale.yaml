@@ -17,9 +17,11 @@
 #   title_en   title on the en page (falls back to title_pt with a build warning)
 #   desc_pt    short description on the pt-br page
 #   desc_en    short description on the en page (falls back to desc_pt with a build warning)
-#   condition  free text, e.g. "Usado, ótimo estado"
-#   price      full price in BRL, number (e.g. 3500); items without a price are skipped
-#   status     available | sold; anything else is skipped with a build warning
+#   condition  new | like_new | used | for_parts (shown as Novo / Seminovo / Usado / Para peças,
+#              New / Like new / Used / For parts); any other value is shown as written
+#   price      full price in BRL, whole number (e.g. 3500, shown as "R$ 3.500"); items without a price are skipped
+#   status     available | sold; sold items are greyed, badged and moved to the end of their
+#              section; anything else is skipped with a build warning
 #   photos     list of R2 image URLs (never commit raw images; see AGENT.md)
 #
 # Example item:
@@ -29,7 +31,7 @@
 #     title_en: North Rebel 12m kite
 #     desc_pt: Pouco uso, sem reparos.
 #     desc_en: Lightly used, no repairs.
-#     condition: Usado, ótimo estado
+#     condition: like_new
 #     price: 3500
 #     status: available
 #     photos:

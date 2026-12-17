@@ -7,6 +7,9 @@
 #   - tablets: all items sold, still rendered
 #   - warnings naming sale.yaml for: bad-cat, no-price, bad-status, kite-1 (duplicate), note-1 (en fallback)
 #   - nothing titled INVALIDO renders
+#   - kitesurf (US-002): kite-sold is listed first here but renders after every
+#     available card; kite-avail renders with Seminovo/Like new, a bold word,
+#     R$ 1.200 and a mailto button; neither warns
 
 updated: 2026-12-10
 
@@ -40,7 +43,7 @@ items:
     title_en: Test board
     desc_pt: Prancha twin tip de teste.
     desc_en: Test twin tip board.
-    condition: Usado
+    condition: used
     price: 1200
     status: available
     photos: []
@@ -51,16 +54,38 @@ items:
     title_en: Sold test kite
     desc_pt: Já vendido.
     desc_en: Already sold.
-    condition: Usado
+    condition: used
     price: 2500
     status: sold
+    photos: []
+  # valid, sold, listed before kite-avail: must render after the available cards
+  - id: kite-sold
+    category: kitesurf
+    title_pt: Prancha vendida
+    title_en: Sold board
+    desc_pt: Twin tip 138, já foi.
+    desc_en: Twin tip 138, already gone.
+    condition: used
+    price: 900
+    status: sold
+    photos: []
+  # valid, available: title with "&" exercises the mailto subject encoding
+  - id: kite-avail
+    category: kitesurf
+    title_pt: Kite & barra 12m
+    title_en: Kite & bar 12m
+    desc_pt: Kite 12m com barra, **revisado** este ano.
+    desc_en: 12m kite with bar, **serviced** this year.
+    condition: like_new
+    price: 1200
+    status: available
     photos: []
   # valid, missing title_en/desc_en: EN page falls back to pt text and warns
   - id: note-1
     category: notebooks
     title_pt: Notebook de teste
     desc_pt: Notebook usado só em testes.
-    condition: Bom estado
+    condition: used
     price: 4000
     status: available
     photos: []
@@ -71,7 +96,7 @@ items:
     title_en: Test tablet
     desc_pt: Vendido.
     desc_en: Sold.
-    condition: Usado
+    condition: used
     price: 900
     status: sold
     photos: []
