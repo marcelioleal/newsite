@@ -1,0 +1,117 @@
+{{- /*
+  layouts/_default/sale.html — /venda/ (pt-br) and /en/for-sale/ (en).
+  Selected by front matter `layout: sale`; data comes from data/sale.yaml
+  (schema documented at the top of that file), contact alias from
+  hugo.toml [params] saleEmail.
+
+  1. Validation pass: invalid items are skipped with a warnf naming the item id
+     and sale.yaml (unknown category, duplicate id, bad status, no price), so bad
+     data never fails the build. On the EN page, items missing title_en/desc_en
+     fall back to the pt text and warn.
+  2. Render: intro (.Content), contact line, updated line, EN-only BRL note,
+     category index, one section per category with valid items (sorted by
+     `order`), empty-state note when nothing is available.
+*/ -}}
+{{- define "main" }}
+{{- $d := hugo.Data.sale -}}
+{{- $en := eq site.Language.Lang "en" -}}
+{{- $email := site.Params.saleEmail -}}
+
+{{- /* Index categories by id. */ -}}
+{{- $cats := dict -}}
+{{- range $d.categories }}{{ $cats = merge $cats (dict .id .) }}{{ end -}}
+
+{{- /* Validation pass. */ -}}
+{{- $seen := newScratch -}}
+{{- $byCat := newScratch -}}
+{{- $available := 0 -}}
+{{- $validCount := 0 -}}
+{{- range $d.items }}
+  {{- $id := printf "%v" (.id | default "") -}}
+  {{- $price := printf "%v" (index . "price") -}}
+  {{- $reason := "" -}}
+  {{- if eq $id "" }}{{ $reason = "missing id" }}
+  {{- else if $seen.Get $id }}{{ $reason = "duplicate id" }}
+  {{- else if not (index $cats (printf "%v" .category)) }}{{ $reason = printf "unknown category %q" (printf "%v" .category) }}
+  {{- else if not (in (slice "available" "sold") (printf "%v" .status)) }}{{ $reason = printf "status %q is not available | sold" (printf "%v" .status) }}
+  {{- else if in (slice "" "<nil>") $price }}{{ $reason = "no price" }}
+  {{- end -}}
+  {{- if $id }}{{ $seen.Set $id true }}{{ end -}}
+  {{- if $reason }}
+    {{- warnf "sale.yaml: item %q skipped: %s" $id $reason -}}
+  {{- else }}
+    {{- $title := .title_pt -}}
+    {{- $desc := .desc_pt -}}
+    {{- if $en }}
+      {{- if and .title_en .desc_en }}
+        {{- $title = .title_en }}{{ $desc = .desc_en -}}
+      {{- else }}
+        {{- with .title_en }}{{ $title = . }}{{ end -}}
+        {{- with .desc_en }}{{ $desc = . }}{{ end -}}
+        {{- warnf "sale.yaml: item %q has no title_en/desc_en, using pt text on the en page" $id -}}
+      {{- end }}
+    {{- end -}}
+    {{- $item := merge . (dict "title" $title "desc" $desc) -}}
+    {{- $byCat.Add .category (slice $item) -}}
+    {{- $validCount = add $validCount 1 -}}
+    {{- if eq .status "available" }}{{ $available = add $available 1 }}{{ end -}}
+  {{- end }}
+{{- end -}}
+
+{{- /* Categories that have at least one valid item, in `order`. */ -}}
+{{- $shown := slice -}}
+{{- range sort $d.categories "order" }}
+  {{- if $byCat.Get .id }}{{ $shown = $shown | append . }}{{ end -}}
+{{- end -}}
+
+{{- $updated := .Lastmod -}}
+{{- with $d.updated }}{{ $updated = time.AsTime . }}{{ end -}}
+
+<article class="post-single sale-page">
+  <header class="post-header">
+    <h1 class="post-title">{{ .Title }}</h1>
+  </header>
+
+  <div class="sale-intro">
+    {{- with .Content }}
+    <div class="post-content md-content">{{ . }}</div>
+    {{- end }}
+    {{- with $email }}
+    <p class="sale-contact">{{ i18n "sale_contact" }} <a href="mailto:{{ . }}">{{ . }}</a></p>
+    {{- end }}
+    <p class="sale-updated">{{ printf (i18n "sale_updated") (time.Format ":date_long" $updated) }}</p>
+    {{- if $en }}
+    <p class="sale-note">{{ i18n "sale_brl_note" }}</p>
+    {{- end }}
+  </div>
+
+  {{- if $shown }}
+  <nav class="sale-index" aria-label="{{ i18n "sale_categories" }}">
+    <ul>
+      {{- range $shown }}
+      <li><a href="#{{ .id }}">{{ partial "rec-icon.html" .icon }}<span>{{ cond $en .name_en .name_pt }}</span></a></li>
+      {{- end }}
+    </ul>
+  </nav>
+  {{- end }}
+
+  {{- if eq $available 0 }}
+  <p class="sale-empty">{{ i18n "sale_empty" }}</p>
+  {{- end }}
+
+  {{- range $shown }}
+  <section id="{{ .id }}" class="sale-category">
+    <h2 class="sale-category-title">
+      <span class="sale-category-icon">{{ partial "rec-icon.html" .icon }}</span>
+      {{ cond $en .name_en .name_pt }}
+    </h2>
+    {{- /* Placeholder list; US-002 replaces each <li> with partials/sale-card.html. */}}
+    <ul class="sale-items">
+      {{- range $byCat.Get .id }}
+      <li class="sale-item" data-status="{{ .status }}">{{ .title }}</li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+</article>
+{{- end }}{{/* end main */}}

@@ -32,3 +32,9 @@ filter_arte: "🎨 Arte"
 # Home sidebar
 sidebar_recommend_title: "O que eu recomendo"
 sidebar_topics_title: "Posts por Assunto"
+
+# Sale page (/venda/)
+sale_contact: "Interessou? Escreva para"
+sale_updated: "Atualizado em %s"
+sale_categories: "Categorias"
+sale_empty: "Nada à venda no momento"

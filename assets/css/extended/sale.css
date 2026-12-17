@@ -1,0 +1,111 @@
+/* -- Sale page (/venda/, /en/for-sale/) — layouts/_default/sale.html -------
+   Base styles only; item cards (partials/sale-card.html) come in US-002.
+   Colours come from the theme tokens in custom.css, so dark and light both work. */
+
+.sale-intro {
+  margin-bottom: 28px;
+}
+.sale-intro .post-content {
+  margin-bottom: 14px;
+}
+.sale-contact,
+.sale-updated,
+.sale-note {
+  margin: 0 0 6px;
+  color: var(--secondary);
+  font-size: 0.95rem;
+}
+.sale-contact a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sale-updated {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+.sale-note {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--primary);
+}
+
+/* Category index: a row of pill links to #<category-id>. */
+.sale-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.sale-index a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--entry);
+  color: var(--primary);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.sale-index a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sale-index svg,
+.sale-category-icon svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.sale-empty {
+  margin: 0 0 32px;
+  padding: 18px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--secondary);
+  text-align: center;
+}
+
+.sale-category {
+  margin-bottom: 40px;
+  scroll-margin-top: 24px;
+}
+.sale-category-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.35rem;
+  color: var(--primary);
+}
+.sale-category-icon {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.sale-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sale-item {
+  padding: 10px 0;
+  color: var(--content);
+}
+.sale-item + .sale-item {
+  border-top: 1px solid var(--tertiary);
+}
+.sale-item[data-status="sold"] {
+  color: var(--secondary);
+}

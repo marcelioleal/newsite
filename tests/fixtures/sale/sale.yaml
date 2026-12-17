@@ -1,0 +1,104 @@
+# Test fixture for layouts/_default/sale.html. Not used by the real build.
+# Build against it with HUGO_DATADIR pointing at a copy of data/ where this file
+# replaces data/sale.yaml (see the US-001 verify script).
+#
+# Expected outcome:
+#   - sections: kitesurf, notebooks, tablets (phones has only an invalid item)
+#   - tablets: all items sold, still rendered
+#   - warnings naming sale.yaml for: bad-cat, no-price, bad-status, kite-1 (duplicate), note-1 (en fallback)
+#   - nothing titled INVALIDO renders
+
+updated: 2026-12-10
+
+categories:
+  - id: kitesurf
+    name_pt: Kitesurf
+    name_en: Kitesurf
+    icon: wind
+    order: 1
+  - id: phones
+    name_pt: Celulares
+    name_en: Phones
+    icon: smartphone
+    order: 2
+  - id: notebooks
+    name_pt: Notebooks
+    name_en: Notebooks
+    icon: laptop
+    order: 3
+  - id: tablets
+    name_pt: Tablets
+    name_en: Tablets
+    icon: tablet
+    order: 4
+
+items:
+  # valid, available
+  - id: kite-1
+    category: kitesurf
+    title_pt: Prancha de teste
+    title_en: Test board
+    desc_pt: Prancha twin tip de teste.
+    desc_en: Test twin tip board.
+    condition: Usado
+    price: 1200
+    status: available
+    photos: []
+  # valid, sold
+  - id: kite-2
+    category: kitesurf
+    title_pt: Kite de teste vendido
+    title_en: Sold test kite
+    desc_pt: Já vendido.
+    desc_en: Already sold.
+    condition: Usado
+    price: 2500
+    status: sold
+    photos: []
+  # valid, missing title_en/desc_en: EN page falls back to pt text and warns
+  - id: note-1
+    category: notebooks
+    title_pt: Notebook de teste
+    desc_pt: Notebook usado só em testes.
+    condition: Bom estado
+    price: 4000
+    status: available
+    photos: []
+  # valid, sold: the tablets section still appears
+  - id: tab-1
+    category: tablets
+    title_pt: Tablet de teste
+    title_en: Test tablet
+    desc_pt: Vendido.
+    desc_en: Sold.
+    condition: Usado
+    price: 900
+    status: sold
+    photos: []
+  # invalid: unknown category
+  - id: bad-cat
+    category: drones
+    title_pt: INVALIDO categoria
+    title_en: INVALIDO category
+    price: 100
+    status: available
+  # invalid: no price
+  - id: no-price
+    category: kitesurf
+    title_pt: INVALIDO sem preço
+    title_en: INVALIDO no price
+    status: available
+  # invalid: status outside available | sold (the only phones item)
+  - id: bad-status
+    category: phones
+    title_pt: INVALIDO status
+    title_en: INVALIDO status
+    price: 500
+    status: reserved
+  # invalid: duplicate id
+  - id: kite-1
+    category: kitesurf
+    title_pt: INVALIDO duplicado
+    title_en: INVALIDO duplicate
+    price: 300
+    status: available

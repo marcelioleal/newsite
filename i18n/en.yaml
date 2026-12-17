@@ -32,3 +32,10 @@ filter_arte: "🎨 Art"
 # Home sidebar
 sidebar_recommend_title: "What I recommend"
 sidebar_topics_title: "Posts by Topic"
+
+# Sale page (/en/for-sale/)
+sale_contact: "Interested? Write to"
+sale_updated: "Updated %s"
+sale_categories: "Categories"
+sale_empty: "Nothing for sale right now"
+sale_brl_note: "Prices in BRL — pickup/shipping in Brazil only"

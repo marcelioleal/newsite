@@ -24,6 +24,11 @@ name = "Recomendações"
 pageRef = "/recomendacoes"
 weight = 20
 
+[[languages.pt-br.menu.main]]
+name = "Venda"
+pageRef = "/venda"
+weight = 30
+
 [languages.en]
 contentDir   = "content/en"
 weight       = 2
@@ -39,6 +44,11 @@ weight = 10
 name = "Recommendations"
 pageRef = "/recommendations"
 weight = 20
+
+[[languages.en.menu.main]]
+name = "For sale"
+pageRef = "/for-sale"
+weight = 30
 
 [params]
 description = "Marcelio Leal's personal site — pt-br default, bilingual"
@@ -61,6 +71,12 @@ goatcounterCode = "marcelioleal"
 # layouts/partials/extend_head.html only when this is set AND hugo.IsProduction
 # is true. Leave empty to disable the tracker entirely.
 rampifyProjectId = "b53d6d0c-b59a-4bfc-95f1-8cf57670d486"
+
+# Contact address shown on /venda/ and /en/for-sale/ (layouts/_default/sale.html
+# reads it via Params.saleEmail; keep the address out of layouts). It is a domain
+# alias that forwards to the personal inbox; the alias itself is configured at
+# the DNS/email-forwarding provider, outside this repo.
+saleEmail = "venda@marcelioleal.com"
 
 [params.profileMode]
 enabled = false
