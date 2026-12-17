@@ -73,10 +73,9 @@ goatcounterCode = "marcelioleal"
 rampifyProjectId = "b53d6d0c-b59a-4bfc-95f1-8cf57670d486"
 
 # Contact address shown on /venda/ and /en/for-sale/ (layouts/_default/sale.html
-# reads it via Params.saleEmail; keep the address out of layouts). It is a domain
-# alias that forwards to the personal inbox; the alias itself is configured at
-# the DNS/email-forwarding provider, outside this repo.
-saleEmail = "venda@marcelioleal.com"
+# reads it via Params.saleEmail; keep the address out of layouts). Gmail ignores
+# dots, so this lands in the personal inbox while staying filterable by address.
+saleEmail = "marcelio.leal@gmail.com"
 
 [params.profileMode]
 enabled = false
