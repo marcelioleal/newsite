@@ -4,12 +4,15 @@
 #
 # Expected outcome:
 #   - sections: kitesurf, notebooks, tablets (phones has only an invalid item)
-#   - tablets: all items sold, still rendered
+#   - tablets: tab-1 sold, tab-nophoto available
 #   - warnings naming sale.yaml for: bad-cat, no-price, bad-status, kite-1 (duplicate), note-1 (en fallback)
 #   - nothing titled INVALIDO renders
 #   - kitesurf (US-002): kite-sold is listed first here but renders after every
 #     available card; kite-avail renders with Seminovo/Like new, a bold word,
 #     R$ 1.200 and a mailto button; neither warns
+#   - gallery (US-003): photos point at R2 objects that do not exist; only the
+#     HTML matters. kite-avail has 3 photos, kite-sold 1 (greyed with its card),
+#     tab-nophoto none (icon placeholder). Exactly 4 R2 photos per page.
 
 updated: 2026-12-10
 
@@ -68,7 +71,8 @@ items:
     condition: used
     price: 900
     status: sold
-    photos: []
+    photos:
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/sale/test/kite-sold-1.jpg
   # valid, available: title with "&" exercises the mailto subject encoding
   - id: kite-avail
     category: kitesurf
@@ -79,7 +83,10 @@ items:
     condition: like_new
     price: 1200
     status: available
-    photos: []
+    photos:
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/sale/test/kite-avail-1.jpg
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/sale/test/kite-avail-2.jpg
+      - https://pub-51dee957ac3e4a038150048d60e57b9c.r2.dev/sale/test/kite-avail-3.jpg
   # valid, missing title_en/desc_en: EN page falls back to pt text and warns
   - id: note-1
     category: notebooks
@@ -100,6 +107,16 @@ items:
     price: 900
     status: sold
     photos: []
+  # valid, available, no photos (US-003): renders the icon placeholder
+  - id: tab-nophoto
+    category: tablets
+    title_pt: Tablet sem foto
+    title_en: Tablet without photo
+    desc_pt: Ainda sem foto.
+    desc_en: No photo yet.
+    condition: used
+    price: 1500
+    status: available
   # invalid: unknown category
   - id: bad-cat
     category: drones

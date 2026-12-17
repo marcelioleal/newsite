@@ -197,3 +197,173 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* Gallery (partials/sale-gallery.html): first photo large, the rest as thumbs.
+   Every photo box is 4:3 with object-fit, so photos of unknown size cause no
+   layout shift while they load. Stacked on phones, beside the text from 640px. */
+@media (min-width: 640px) {
+  .sale-card {
+    display: grid;
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+}
+.sale-gallery {
+  margin: 0 0 14px;
+}
+@media (min-width: 640px) {
+  .sale-gallery {
+    margin: 0;
+  }
+}
+.sale-gallery a {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--tertiary);
+}
+.sale-gallery a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sale-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin: 0;
+  transition: transform 0.2s ease;
+}
+.sale-gallery a:hover img {
+  transform: scale(1.03);
+}
+.sale-gallery__thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sale-gallery__thumbs li {
+  margin: 0;
+}
+.sale-gallery__thumbs a {
+  border-radius: 6px;
+}
+
+/* No photos yet: a neutral box with the category icon. */
+.sale-gallery--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--secondary);
+}
+.sale-gallery--empty svg {
+  width: 40px;
+  height: 40px;
+  opacity: 0.7;
+}
+
+/* Sold: the gallery greys with the rest of the card. */
+.sale-card--sold .sale-gallery {
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+
+/* Lightbox (partials/sale-lightbox.html): one native <dialog> per page. */
+.sale-lightbox {
+  width: auto;
+  max-width: min(94vw, 1100px);
+  max-height: 92vh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--theme);
+  color: var(--primary);
+  overflow: hidden;
+}
+.sale-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+}
+.sale-lightbox__figure {
+  margin: 0;
+}
+.sale-lightbox__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(94vw, 1100px);
+  max-height: 84vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.sale-lightbox__count {
+  padding: 6px 12px;
+  color: var(--secondary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-align: center;
+}
+.sale-lightbox__count:empty {
+  display: none;
+}
+.sale-lightbox__btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--entry);
+  color: var(--primary);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.9;
+}
+.sale-lightbox__btn:hover,
+.sale-lightbox__btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+.sale-lightbox__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sale-lightbox__btn[hidden] {
+  display: none;
+}
+.sale-lightbox__close {
+  top: 10px;
+  right: 10px;
+}
+.sale-lightbox__prev,
+.sale-lightbox__next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.sale-lightbox__prev {
+  left: 10px;
+}
+.sale-lightbox__next {
+  right: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale-gallery img {
+    transition: none;
+  }
+  .sale-gallery a:hover img {
+    transform: none;
+  }
+}

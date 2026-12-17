@@ -11,6 +11,8 @@
   2. Render: intro (.Content), contact line, updated line, EN-only BRL note,
      category index, one section per category with valid items (sorted by
      `order`), empty-state note when nothing is available.
+  3. Photos: each card renders partials/sale-gallery.html; the lightbox
+     (partials/sale-lightbox.html) is included once when any valid item has photos.
 */ -}}
 {{- define "main" }}
 {{- $d := hugo.Data.sale -}}
@@ -26,6 +28,7 @@
 {{- $byCat := newScratch -}}
 {{- $available := 0 -}}
 {{- $validCount := 0 -}}
+{{- $hasPhotos := false -}}
 {{- range $d.items }}
   {{- $id := printf "%v" (.id | default "") -}}
   {{- $price := printf "%v" (index . "price") -}}
@@ -55,6 +58,7 @@
     {{- $byCat.Add .category (slice $item) -}}
     {{- $validCount = add $validCount 1 -}}
     {{- if eq .status "available" }}{{ $available = add $available 1 }}{{ end -}}
+    {{- if .photos }}{{ $hasPhotos = true }}{{ end -}}
   {{- end }}
 {{- end -}}
 
@@ -116,4 +120,8 @@
   </section>
   {{- end }}
 </article>
+{{- /* One page-level lightbox for every gallery, only when some item has photos. */}}
+{{- if $hasPhotos }}
+{{ partial "sale-lightbox.html" . }}
+{{- end }}
 {{- end }}{{/* end main */}}

@@ -1,0 +1,37 @@
+{{- /*
+  layouts/partials/sale-gallery.html — photo gallery of one sale item card.
+  Called from partials/sale-card.html at its photo-slot marker with
+  (dict "item" <item> "en" <bool> "title" <title in the page language>).
+  All image markup of the sale page lives here (sale-card.html has no <img).
+
+  - With photos: the first photo large, the rest as thumbnails. Each photo is an
+    <a href=R2 URL> (works without JavaScript) wrapping a lazy <img> with
+    width/height; sale.css fixes the box to 4:3 with object-fit, so photos of
+    unknown size do not shift the layout. alt: i18n sale_photo_alt
+    ("<title>, foto N de M"). partials/sale-lightbox.html picks up clicks on
+    [data-sale-gallery] a and pages through the item's photos.
+  - Without photos: a neutral placeholder with the category icon (rec-icon.html),
+    no <img>.
+*/ -}}
+{{- $item := .item -}}
+{{- $title := .title | default $item.title -}}
+{{- $photos := $item.photos | default slice -}}
+{{- $m := len $photos -}}
+{{- if $m }}
+<div class="sale-gallery" data-sale-gallery>
+  {{- with index $photos 0 }}
+  <a class="sale-gallery__main" href="{{ . }}"><img src="{{ . }}" alt="{{ printf (i18n "sale_photo_alt") $title 1 $m }}" loading="lazy" decoding="async" width="800" height="600"></a>
+  {{- end }}
+  {{- if gt $m 1 }}
+  <ul class="sale-gallery__thumbs">
+    {{- range $i, $url := after 1 $photos }}
+    <li><a class="sale-gallery__thumb" href="{{ $url }}"><img src="{{ $url }}" alt="{{ printf (i18n "sale_photo_alt") $title (add $i 2) $m }}" loading="lazy" decoding="async" width="800" height="600"></a></li>
+    {{- end }}
+  </ul>
+  {{- end }}
+</div>
+{{- else }}
+{{- $icon := "" -}}
+{{- range hugo.Data.sale.categories }}{{ if eq (printf "%v" .id) (printf "%v" $item.category) }}{{ $icon = .icon }}{{ end }}{{ end -}}
+<div class="sale-gallery sale-gallery--empty" aria-hidden="true">{{ partial "rec-icon.html" $icon }}</div>
+{{- end }}

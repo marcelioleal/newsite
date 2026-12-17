@@ -11,6 +11,7 @@
     show literally, so "+" is swapped for "%20" (a literal "+" in a title is
     already "%2B" and stays intact).
   - Sold items: sale-card--sold, "Vendido" / "Sold" badge, no contact button.
+  - Photos: partials/sale-gallery.html at the photo-slot marker (no image tags here).
 */ -}}
 {{- $item := .item -}}
 {{- $sold := eq $item.status "sold" -}}
@@ -19,7 +20,8 @@
 {{- $condLabel := "" -}}
 {{- with $cond }}{{ $condLabel = i18n (printf "sale_condition_%s" .) | default . }}{{ end -}}
 <article id="item-{{ $item.id }}" class="sale-card{{ if $sold }} sale-card--sold{{ end }}">
-  {{- /* photo-slot: US-003 inserts the item gallery here. */}}
+  {{- /* photo-slot: item photos or icon placeholder; all image markup lives in sale-gallery.html. */}}
+  {{- partial "sale-gallery.html" (dict "item" $item "en" .en "title" $item.title) }}
   <div class="sale-card-body">
     <header class="sale-card-head">
       <h3 class="sale-card-title">{{ $item.title }}</h3>
